@@ -78,6 +78,12 @@ test('a command word with a capital, digit or underscore is collected, as is one
   const text = [
     'Run `toon Event publish`, `toon event Publish` or `toon nip34 publish`.',
     'Try `toon event_publish`, or `toon event frobnicate,` in prose.',
+    // `;` and `)` are not stripped by the commandPath regex: ownWords cuts a word at
+    // the first `|&;)` (and shellCommands splits there too), so a word glued to one
+    // is still collected in full. Pin that here, alongside the comma case, so a
+    // future regex edit does not regress it.
+    'Try `toon event frobnicate;` or `toon event frobnicate)` in prose.',
+    'toon event frobnicate; at the start of a prose line.',
     'Controls: `toon event publish`, `toon add MyApp`, `toon send g.toon.relay`, `toon event publish 1`.',
   ].join('\n');
 
@@ -87,10 +93,13 @@ test('a command word with a capital, digit or underscore is collected, as is one
     ['nip34', 'publish'],
     ['event_publish'],
     ['event', 'frobnicate'],
+    ['event', 'frobnicate'],
+    ['event', 'frobnicate'],
     ['event', 'publish'],
     ['add', 'MyApp'],
     ['send'],
     ['event', 'publish'],
+    ['event', 'frobnicate'], // the prose line, read after the inline spans
   ]);
 });
 
