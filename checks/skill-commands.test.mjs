@@ -84,6 +84,11 @@ test('a command word with a capital, digit or underscore is collected, as is one
     // future regex edit does not regress it.
     'Try `toon event frobnicate;` or `toon event frobnicate)` in prose.',
     'toon event frobnicate; at the start of a prose line.',
+    // A capitalised word glued to a redirection truncates today: ownWords
+    // does not cut at `>`, so `Frobnicate>out.txt` never reaches the
+    // commandPath regex. That split is open #195's ground, so this pins the
+    // current behaviour — update it to ['event', 'Frobnicate'] once #195 lands.
+    'Try `toon event Frobnicate>out.txt` in prose.',
     'Controls: `toon event publish`, `toon add MyApp`, `toon send g.toon.relay`, `toon event publish 1`.',
   ].join('\n');
 
@@ -95,6 +100,7 @@ test('a command word with a capital, digit or underscore is collected, as is one
     ['event', 'frobnicate'],
     ['event', 'frobnicate'],
     ['event', 'frobnicate'],
+    ['event'], // `Frobnicate>out.txt`: truncated until #195 splits at `>`
     ['event', 'publish'],
     ['add', 'MyApp'],
     ['send'],
